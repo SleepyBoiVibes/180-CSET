@@ -1,0 +1,8 @@
+.env
+__pycache__/
+env/
+venv/
+*.pyc
+instance/
+static/images/*
+!static/images/default_product.jpg

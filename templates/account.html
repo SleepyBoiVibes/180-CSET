@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Market | My Account</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; margin: 0; padding: 20px; color: #333; }
+        .account-container { max-width: 900px; margin: 40px auto; background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); border-top: 5px solid #004d4d; }
+        h1 { color: #004d4d; margin-top: 0; border-bottom: 2px solid #d4af37; padding-bottom: 10px; display: inline-block; }
+        h3 { color: #004d4d; margin-top: 30px; text-transform: uppercase; font-size: 16px; letter-spacing: 1px; }
+        
+        .info-section { margin-bottom: 40px; }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; background: #fafafa; padding: 20px; border-radius: 8px; }
+        .field label { display: block; font-size: 12px; font-weight: bold; color: #004d4d; margin-bottom: 8px; text-transform: uppercase; }
+        .field input, .field select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 15px; box-sizing: border-box; }
+        
+        .order-card { background: white; border: 1px solid #eee; padding: 20px; border-radius: 8px; margin-bottom: 15px; display: block; transition: transform 0.2s; }
+        .default-address-card { border-left: 5px solid #d4af37 !important; }
+        .status-badge { background: #004d4d; color: white; padding: 5px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; display: inline-block; margin-bottom: 10px; }
+        
+        .save-btn { background: #d4af37; color: #004d4d; border: none; padding: 12px 30px; border-radius: 5px; font-weight: bold; cursor: pointer; margin-top: 20px; transition: background 0.3s; }
+        .save-btn:hover { background: #e68a00; color: white; }
+        
+        .nav-links { margin-top: 30px; text-align: center; }
+        .btn-secondary { text-decoration: none; color: #004d4d; font-weight: bold; font-size: 14px; }
+
+        .text-rejected { color: #e74c3c; }
+        .text-complete { color: #2ecc71; }
+        .text-pending { color: #f39c12; }
+    </style>
+</head>
+<body>
+
+<div class="account-container">
+    <h1>My Account</h1>
+
+    <div class="info-section">
+        <h3>Edit Personal Information</h3>
+        <form action="/account" method="POST">
+            <div class="info-grid">
+                <div class="field">
+                    <label>First Name</label>
+                    <input type="text" name="first_name" value="{{ user.first_name }}" required>
+                </div>
+                <div class="field">
+                    <label>Last Name</label>
+                    <input type="text" name="last_name" value="{{ user.last_name }}" required>
+                </div>
+                <div class="field">
+                    <label>Email Address</label>
+                    <input type="email" name="email" value="{{ user.email }}" required>
+                </div>
+                <div class="field">
+                    <label>Username (Read Only)</label>
+                    <input type="text" value="{{ user.username }}" disabled style="background:#eee;">
+                </div>
+            </div>
+            <button type="submit" class="save-btn">Save Profile Changes</button>
+        </form>
+    </div>
+
+    <div class="info-section">
+        <h3>Saved Shipping Addresses</h3>
+        <div id="address-list" style="margin-bottom: 30px;">
+            {% if user_addresses %}
+                {% for addr in user_addresses %}
+                
+                <details class="order-card {% if addr.is_default %}default-address-card{% endif %}" style="cursor: pointer; position: relative;">
+                    <summary style="list-style: none;">
+                        <span class="status-badge">{{ addr.address_type|upper }}</span>
+                        
+                        {% if addr.is_default %}
+                            <span class="status-badge" style="background: #d4af37; color: #004d4d; margin-left: 5px;">★ DEFAULT</span>
+                        {% endif %}
+
+                        <span style="font-weight: bold; margin-left: 10px;">{{ addr.receiver_name }}</span>
+                        <span style="color: #666; font-size: 0.9em; float: right;">Click to Edit/Delete</span>
+                        <div style="margin-top: 5px; color: #555;">
+                            {{ addr.address_line1 }}, {{ addr.city }}, {{ addr.state }} {{ addr.zip_code }}
+                        </div>
+                    </summary>
+
+                    <div style="margin-top: 20px; padding-top: 20px; border-top: 1px dashed #ddd;">
+                        <form action="{{ url_for('edit_address', address_id=addr.address_id) }}" method="POST">
+                            <div class="info-grid">
+                                <div class="field"><label>Receiver's Name</label><input type="text" name="receiver_name" value="{{ addr.receiver_name }}" required></div>
+                                <div class="field"><label>Contact Number</label><input type="text" name="contact_number" value="{{ addr.contact_number }}" required></div>
+                                <div class="field"><label>Address Line 1</label><input type="text" name="address_line1" value="{{ addr.address_line1 }}" required></div>
+                                <div class="field"><label>Address Line 2 (Apt/Unit)</label><input type="text" name="address_line2" value="{{ addr.address_line2 or '' }}"></div>
+                                <div class="field"><label>City</label><input type="text" name="city" value="{{ addr.city }}" required></div>
+                                <div class="field"><label>State</label><input type="text" name="state" value="{{ addr.state }}" required></div>
+                                <div class="field"><label>Zip Code</label><input type="text" name="zip_code" value="{{ addr.zip_code }}" required></div>
+                                <div class="field">
+                                    <label>Address Type</label>
+                                    <select name="address_type">
+                                        <option value="home" {% if addr.address_type == 'home' %}selected{% endif %}>Home Address</option>
+                                        <option value="office" {% if addr.address_type == 'office' %}selected{% endif %}>Office Address</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; gap: 15px; margin-top: 20px;">
+                                <button type="submit" class="save-btn" style="margin-top: 0; flex-grow: 1;">Update Address</button>
+                        </form>
+                                
+                                {% if not addr.is_default %}
+                                <form action="{{ url_for('set_default_address', address_id=addr.address_id) }}" method="POST" style="margin: 0;">
+                                    <button type="submit" style="background: #eee; color: #333; border: 1px solid #ccc; padding: 12px 20px; border-radius: 5px; font-weight: bold; cursor: pointer; height: 100%;">Set as Default</button>
+                                </form>
+                                {% endif %}
+                                
+                                <form action="{{ url_for('delete_address', address_id=addr.address_id) }}" method="POST" onsubmit="return confirm('Delete this address?');" style="margin: 0;">
+                                    <button type="submit" style="background: #ff4d4d; color: white; border: none; padding: 12px 30px; border-radius: 5px; font-weight: bold; cursor: pointer; height: 100%;">Delete</button>
+                                </form>
+                            </div>
+                    </div>
+                </details>
+
+                {% endfor %}
+            {% else %}
+                <p style="color: #888;">No saved addresses found.</p>
+            {% endif %}
+        </div>
+
+        <h3 style="border-top: 1px solid #eee; padding-top: 20px;">Add New Address</h3>
+        <form action="/add_address" method="POST">
+            <div class="info-grid">
+                <div class="field"><label>Receiver's Name</label><input type="text" name="receiver_name" required></div>
+                <div class="field"><label>Contact Number</label><input type="text" name="contact_number" required></div>
+                <div class="field"><label>Address Line 1</label><input type="text" name="address_line1" required></div>
+                <div class="field"><label>Address Line 2 (Apt/Unit)</label><input type="text" name="address_line2"></div>
+                <div class="field"><label>City</label><input type="text" name="city" required></div>
+                <div class="field"><label>State</label><input type="text" name="state" required></div>
+                <div class="field"><label>Zip Code</label><input type="text" name="zip_code" required></div>
+                <div class="field">
+                    <label>Address Type</label>
+                    <select name="address_type">
+                        <option value="home">Home Address</option>
+                        <option value="office">Office Address</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="save-btn" style="background:#004d4d; color: white;">Save New Address</button>
+        </form>
+    </div>
+
+    <div class="info-section">
+        <h3>Order History</h3>
+        {% if line_items %}
+            {% for item in line_items %}
+            
+            {% set ticket = tickets | selectattr('line_item_id', 'equalto', item.line_item_id) | first %}
+            
+            <details class="order-card" style="cursor: pointer; border-left: 5px solid #004d4d;">
+                <summary style="display: flex; justify-content: space-between; align-items: center; list-style: none;">
+                    <div>
+                        <strong>Order #{{ item.line_item_id }}</strong>
+                        <small style="color: #888; margin-left: 10px;">{{ item.order_date.strftime('%b %d, %Y') }}</small>
+                    </div>
+                    <span class="status-badge">{{ item.status|upper }}</span>
+                </summary>
+
+                <div class="receipt-content" style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed #ddd; display: flex; gap: 20px;">
+                    <img src="{{ url_for('static', filename='images/' + item.product.image_url) }}" 
+                         style="width: 80px; height: 80px; object-fit: cover; border-radius: 5px;">
+                    
+                    <div style="flex-grow: 1;">
+                        <div style="font-weight: bold; color: #004d4d;">{{ item.product.title }}</div>
+                        <div style="font-size: 0.85em; color: #666;">
+                            Color: {{ item.color or 'N/A' }} | Size: {{ item.size or 'N/A' }}
+                        </div>
+                        <div style="font-size: 0.85em; color: #888; margin-top: 5px;">
+                            Purchased on: {{ item.order_date.strftime('%I:%M %p') }}
+                        </div>
+                    </div>
+
+                    <div style="text-align: right;">
+                        <div style="font-weight: bold;">${{ "%.2f"|format(item.price_at_purchase|default(0)) }}</div>
+                        <div style="font-size: 0.85em; color: #666;">Qty: {{ item.quantity }}</div>
+                        <div style="border-top: 1px solid #eee; margin-top: 5px; font-weight: bold; color: #004d4d;">
+                            Total: ${{ "%.2f"|format(item.total_price|default(0)) }}
+                        </div>
+                        
+                        {% if ticket %}
+                            <div style="margin-top: 15px; padding: 10px; background: #eef2f3; border-radius: 6px; border-left: 4px solid #d4af37; text-align: left;">
+                                <strong style="font-size: 0.85em; color: #004d4d;">Support Request: {{ ticket.demand | capitalize }}</strong><br>
+                                <span class="{% if ticket.status == 'rejected' %}text-rejected{% elif ticket.status == 'complete' %}text-complete{% else %}text-pending{% endif %}" style="font-size: 0.85em; font-weight: bold; text-transform: uppercase;">
+                                    Status: {{ ticket.status }}
+                                </span>
+                            </div>
+                        {% else %}
+                            <a href="{{ url_for('request_return', item_id=item.line_item_id) }}" 
+                               style="display: inline-block; margin-top: 15px; padding: 8px 15px; background: #eee; color: #333; text-decoration: none; border-radius: 4px; font-size: 0.85em; font-weight: bold; border: 1px solid #ddd;">
+                                Report Issue / Request Return
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </details>
+            {% endfor %}
+        {% else %}
+            <p style="color: #888; text-align: center;">No orders found yet.</p>
+        {% endif %}
+    </div>
+
+    <div class="nav-links">
+        <a href="/" class="btn-secondary">← Back to Marketplace</a>
+    </div>
+</div>
+
+</body>
+</html>

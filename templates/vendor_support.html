@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Nexus | Support Tickets</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; padding: 40px; margin: 0; }
+        .container { max-width: 1000px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-top: 5px solid #004d4d; }
+        h1 { color: #004d4d; margin: 0; }
+        
+        .ticket-card { border: 1px solid #eee; border-radius: 8px; padding: 20px; margin-bottom: 20px; background: #fafafa; border-left: 4px solid #d4af37; }
+        .badge { padding: 6px 12px; border-radius: 20px; font-size: 0.8em; font-weight: bold; color: white; text-transform: uppercase; letter-spacing: 1px; }
+        .badge.pending { background: #f39c12; }
+        .badge.processing { background: #3498db; }
+        .badge.complete { background: #2ecc71; }
+        .badge.rejected { background: #e74c3c; }
+        
+        .ticket-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px; }
+        select, button { padding: 10px; border-radius: 5px; border: 1px solid #ccc; font-size: 0.9em; }
+        .update-btn { background: #004d4d; color: white; border: none; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        .update-btn:hover { background: #003333; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #d4af37; padding-bottom: 15px; margin-bottom: 30px;">
+            <h1>Customer Support Inbox</h1>
+            <a href="/vendor/dashboard" style="color:#004d4d; font-weight: bold; text-decoration:none;">← Back to Orders</a>
+        </div>
+
+        {% if tickets %}
+            {% for ticket in tickets %}
+            <div class="ticket-card">
+                <div class="ticket-header">
+                    <div>
+                        <strong style="font-size: 1.1em; color: #004d4d;">Ticket #{{ ticket.interaction_id }}</strong> | Order #{{ ticket.line_item_id }}<br>
+                        <span style="font-size: 0.9em; color: #666;">Customer: {{ ticket.user.first_name }} {{ ticket.user.last_name }} ({{ ticket.user.email }})</span>
+                    </div>
+                    <span class="badge {{ ticket.status }}">{{ ticket.status }}</span>
+                </div>
+                
+                <div style="display: flex; gap: 20px; border-top: 1px solid #ddd; padding-top: 15px; margin-top: 10px;">
+                    <img src="{{ url_for('static', filename='images/' + ticket.product.image_url) }}" style="width: 90px; height: 90px; object-fit: cover; border-radius: 6px; border: 1px solid #ddd;">
+                    
+                    <div style="flex-grow: 1;">
+                        <strong style="color: #333;">{{ ticket.product.title }}</strong><br>
+                        <span style="color: #d4af37; font-weight: bold; text-transform: uppercase; font-size: 0.85em;">Request: {{ ticket.demand }}</span>
+                        <div style="margin-top: 10px; color: #444; background: white; padding: 12px; border-radius: 6px; border: 1px solid #eee; font-style: italic;">
+                            "{{ ticket.description }}"
+                        </div>
+                    </div>
+                    
+                    <div style="min-width: 220px; background: white; padding: 15px; border-radius: 6px; border: 1px solid #eee;">
+                        <form action="{{ url_for('update_ticket', ticket_id=ticket.interaction_id) }}" method="POST">
+                            <label style="display: block; font-size: 0.85em; font-weight: bold; margin-bottom: 8px; color: #555;">Update Ticket Status:</label>
+                            <select name="status" style="width: 100%; margin-bottom: 15px;">
+                                <option value="pending" {% if ticket.status == 'pending' %}selected{% endif %}>Pending</option>
+                                <option value="processing" {% if ticket.status == 'processing' %}selected{% endif %}>Processing</option>
+                                <option value="complete" {% if ticket.status == 'complete' %}selected{% endif %}>Approved / Complete</option>
+                                <option value="rejected" {% if ticket.status == 'rejected' %}selected{% endif %}>Rejected</option>
+                            </select>
+                            <button type="submit" class="update-btn" style="width: 100%;">Save Changes</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div style="text-align: center; padding: 40px; background: #fafafa; border-radius: 8px; border: 1px dashed #ccc;">
+                <p style="color: #888; font-size: 1.1em; margin: 0;">You have no active support tickets!</p>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

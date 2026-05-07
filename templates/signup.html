@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Market signup</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            padding: 40px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-bottom: 4px solid #004d4d;
+        }
+
+        .header {
+            margin-bottom: 32px;
+            text-align: center; 
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 0;
+            color: #004d4d;
+            letter-spacing: 1px;
+        }
+
+        p {
+            font-size: 14px;
+            color: #666;
+            margin: 8px 0 0 0;
+        }
+
+        .role-selection {
+            display: flex;
+            justify-content: center;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 24px;
+        }
+
+        .role-tab {
+            margin: 0 10px;
+            padding-bottom: 8px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .role-tab input {
+            display: none;
+        }
+
+        .role-tab span {
+            font-size: 14px;
+            font-weight: 600;
+            color: #888;
+            transition: color 0.2s;
+        }
+
+        .role-tab input:checked + span {
+            color: #004d4d;
+        }
+
+        .role-tab input:checked + span::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: #d4af37;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .field {
+            margin-bottom: 20px;
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: #004d4d;
+            text-transform: uppercase;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 10px 0; 
+            border: none;
+            border-bottom: 1px solid #ddd;
+            font-size: 15px;
+            background: transparent;
+            transition: border-color 0.2s;
+            box-sizing: border-box;
+        }
+
+        input:focus {
+            outline: none;
+            border-bottom: 2px solid #d4af37;
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: #004d4d;
+            color: white;
+            padding: 16px;
+            border: none;
+            border-radius: 6px; 
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+
+        .submit-btn:hover {
+            background: #003333;
+        }
+
+        .footer {
+            margin-top: 24px;
+            font-size: 13px;
+            color: #666;
+            text-align: center;
+        }
+
+        .footer a {
+            color: #004d4d;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .footer a:hover {
+            color: #d4af37;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>NEXUS MARKET</h1>
+        <p>Join our community today.</p>
+    </div>
+
+    <form action="/signup" method="POST">
+        <div class="role-selection">
+            <label class="role-tab">
+                <input type="radio" name="role" value="customer" checked>
+                <span>Customer</span>
+            </label>
+            <label class="role-tab">
+                <input type="radio" name="role" value="vendor">
+                <span>Vendor</span>
+            </label>
+        </div>
+
+        <div class="form-grid">
+            <div class="field">
+                <label for="first">First Name</label>
+                <input type="text" id="first" name="first_name" required>
+            </div>
+            <div class="field">
+                <label for="last">Last Name</label>
+                <input type="text" id="last" name="last_name" required>
+            </div>
+            
+            <div class="field full-width">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+
+            <div class="field full-width">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required>
+            </div>
+
+            <div class="field full-width">
+                <label for="pwd">Password</label>
+                <input type="password" id="pwd" name="password" required>
+            </div>
+        </div>
+
+        <button type="submit" class="submit-btn">Create Account</button>
+    </form>
+    
+    <div class="footer">Already a member? <a href="/login">Sign in here</a></div>
+</div>
+
+</body>
+</html>

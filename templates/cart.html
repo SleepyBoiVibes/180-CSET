@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Nexus Market | My Cart</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; margin: 0; padding-top: 80px; }
+        
+        
+        .top-header { background-color: #004d4d; height: 70px; display: flex; align-items: center; justify-content: space-between; padding: 0 5%; position: fixed; top: 0; left: 0; right: 0; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+        .logo-area { display: flex; align-items: center; font-size: 1.5em; font-weight: bold; color: #d4af37; letter-spacing: 2px; text-decoration: none; }
+        .logo-circle { width: 30px; height: 30px; background-color: #d4af37; border-radius: 50%; margin-right: 10px; }
+        
+       
+        .container { max-width: 1100px; margin: 40px auto; display: grid; grid-template-columns: 2fr 1fr; gap: 30px; padding: 0 20px; }
+        .cart-section, .summary-section { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-top: 5px solid #004d4d; height: fit-content; }
+        h1, h2 { color: #004d4d; margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 15px; }
+        
+       
+        .cart-item { display: flex; align-items: center; gap: 20px; padding: 20px 0; border-bottom: 1px solid #eee; }
+        .cart-img { width: 100px; height: 100px; object-fit: cover; border-radius: 8px; }
+        .item-details { flex-grow: 1; }
+        .item-title { font-size: 1.2em; font-weight: bold; color: #004d4d; margin: 0 0 5px 0; }
+        
+      
+        .variant-info { display: flex; gap: 10px; margin-bottom: 10px; }
+        .v-tag { background: #f0f0f0; padding: 4px 8px; border-radius: 4px; font-size: 0.85em; color: #555; font-weight: bold; }
+        
+        .item-price { font-size: 1.1em; font-weight: bold; color: #333; }
+        .remove-link { color: #ff4d4d; text-decoration: none; font-size: 0.9em; font-weight: bold; }
+        .remove-link:hover { text-decoration: underline; }
+
+       
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 15px; color: #555; font-size: 1.05em; }
+        .summary-row.total { font-size: 1.3em; font-weight: bold; color: #004d4d; border-top: 2px solid #eee; padding-top: 15px; margin-top: 10px; }
+        .checkout-btn { width: 100%; padding: 15px; background: #d4af37; color: #004d4d; border: none; border-radius: 6px; font-size: 1.1em; font-weight: bold; cursor: pointer; margin-top: 20px; transition: 0.2s; }
+        .checkout-btn:hover { background: #e68a00; color: white; }
+    </style>
+</head>
+<body>
+
+    <header class="top-header">
+        <a href="/" class="logo-area">
+            <div class="logo-circle"></div> NEXUS
+        </a>
+    </header>
+
+    <div class="container">
+       <div class="cart-section">
+    <h1>Shopping Cart</h1>
+    
+    {% if items %}
+        {% for item in items %}
+        <div class="cart-item">
+            <img src="{{ url_for('static', filename='images/' + item.product.image_url) }}" class="cart-img" alt="{{ item.product.title }}">
+            
+            <div class="item-details">
+                <p class="item-title">{{ item.product.title }}</p>
+                
+                <form action="{{ url_for('update_cart', cart_id=item.cart_id) }}" method="POST" class="variant-info" style="margin: 0;">
+                    
+                    {% if item.product.color %}
+                        <span class="v-tag">Color: 
+                            <select name="color" onchange="this.form.submit()" style="background: transparent; border: none; color: inherit; font-weight: bold; font-family: inherit; outline: none; cursor: pointer; padding: 0;">
+                                {% for c in item.product.color.split(',') %}
+                                    <option value="{{ c.strip() }}" {% if item.color == c.strip() %}selected{% endif %}>{{ c.strip() }}</option>
+                                {% endfor %}
+                            </select>
+                        </span>
+                    {% endif %}
+                    
+                    {% if item.product.size %}
+                        <span class="v-tag">Size: 
+                            <select name="size" onchange="this.form.submit()" style="background: transparent; border: none; color: inherit; font-weight: bold; font-family: inherit; outline: none; cursor: pointer; padding: 0;">
+                                {% for s in item.product.size.split(',') %}
+                                    <option value="{{ s.strip() }}" {% if item.size == s.strip() %}selected{% endif %}>{{ s.strip() }}</option>
+                                {% endfor %}
+                            </select>
+                        </span>
+                    {% endif %}
+                    
+                    <span class="v-tag">Qty: 
+                        <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.inventory }}" onchange="this.form.submit()" style="width: 40px; background: transparent; border: none; color: inherit; font-weight: bold; font-family: inherit; outline: none; text-align: center; padding: 0;">
+                    </span>
+                </form>
+                
+                <a href="{{ url_for('remove_from_cart', cart_id=item.cart_id) }}" class="remove-link">Remove</a>
+            </div>
+            
+            <div class="item-price">
+                {% if item.product.sale_price and item.product.sale_price < item.product.base_price %}
+                    ${{ "%.2f"|format(item.product.sale_price) }}
+                {% else %}
+                    ${{ "%.2f"|format(item.product.base_price) }}
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+        
+        <div style="margin-top: 25px; padding-top: 15px; border-top: 1px solid #eee;">
+            <a href="/" style="color: #004d4d; font-weight: bold; text-decoration: none; font-size: 1.05em;">← Continue Shopping</a>
+        </div>
+
+    {% else %}
+        <p style="color: #888; font-size: 1.1em;">Your cart is currently empty.</p>
+        <a href="/" style="color: #004d4d; font-weight: bold; text-decoration: none;">Continue Shopping</a>
+    {% endif %}
+        </div>
+
+        <div class="summary-section">
+            <h2>Order Summary</h2>
+            
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <span>${{ "%.2f"|format(subtotal) }}</span>
+            </div>
+            
+            {% if discount > 0 %}
+            <div class="summary-row" style="color: #2e7d32;">
+                <span>Discounts</span>
+                <span>-${{ "%.2f"|format(discount) }}</span>
+            </div>
+            {% endif %}
+            
+            <div class="summary-row">
+                <span>Tax (6%)</span>
+                <span>${{ "%.2f"|format(tax) }}</span>
+            </div>
+            <div class="summary-row">
+                <span>Shipping</span>
+                <span>{% if shipping == 0 %}Free{% else %}${{ "%.2f"|format(shipping) }}{% endif %}</span>
+            </div>
+            
+            <div class="summary-row total">
+                <span>Total</span>
+                <span>${{ "%.2f"|format(total) }}</span>
+            </div>
+
+            {% if items %}
+            <form action="/checkout" method="POST">
+                
+                <div style="margin: 20px 0; padding-top: 15px; border-top: 2px solid #eee;">
+                    <label style="display: block; font-weight: bold; color: #004d4d; margin-bottom: 8px; font-size: 0.9em; text-transform: uppercase;">Shipping Destination</label>
+                    
+                    {% if user_addresses %}
+                        <select name="shipping_address_id" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #ccc; font-size: 0.95em; outline: none;">
+                            {% for addr in user_addresses %}
+                                <option value="{{ addr.address_id }}" {% if addr.is_default %}selected{% endif %}>
+                                    {{ addr.receiver_name }} - {{ addr.address_line1 }}, {{ addr.city }} 
+                                    {% if addr.is_default %}(Default){% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    {% else %}
+                        <p style="color: #ff4d4d; font-size: 0.85em; margin: 0;">You have no saved addresses. <a href="/account" style="color: #004d4d; text-decoration: underline;">Add one here</a>.</p>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="checkout-btn" {% if not user_addresses %}disabled style="background: #ccc; cursor: not-allowed;"{% endif %}>
+                    Proceed to Checkout
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+</body>
+</html>

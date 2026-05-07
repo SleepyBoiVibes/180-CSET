@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Nexus Reviews - {{ product.title }}</title>
+    <style>
+        :root { --primary-teal: #004d4d; --accent-gold: #d4af37; --bg-light: #f4f7f6; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg-light); margin: 0; padding: 20px; }
+        
+        .container { max-width: 800px; margin: 60px auto; background: white; padding: 40px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); }
+        h2 { color: var(--primary-teal); border-bottom: 3px solid var(--accent-gold); padding-bottom: 10px; margin-top: 0; }
+        
+        .review-card { border-bottom: 1px solid #eee; padding: 20px 0; }
+        .stars { color: var(--accent-gold); font-size: 1.2em; margin-bottom: 10px; }
+        .review-text { font-style: italic; color: #444; line-height: 1.6; }
+        .reviewer { font-size: 0.85em; color: #888; margin-top: 5px; }
+
+        .form-section { background: #f9fdfd; padding: 25px; border-radius: 8px; margin-top: 40px; border: 1px solid #e0eeee; }
+        .form-section h3 { color: var(--primary-teal); margin-top: 0; }
+        
+        select, textarea { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+        .btn-post { background: var(--primary-teal); color: white; border: none; padding: 12px 30px; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; }
+        .btn-post:hover { background: #003333; }
+        
+        .back-nav { display: block; margin-bottom: 20px; color: var(--primary-teal); text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <a href="/" class="back-nav">← Back to Marketplace</a>
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--accent-gold); padding-bottom: 10px; margin-bottom: 20px;">
+            <h2 style="margin: 0; border: none; padding: 0;">Feedback for {{ product.title }}</h2>
+            
+            <form action="{{ url_for('reviews', pid=product.product_id) }}" method="GET" style="margin: 0;">
+                <select name="sort" onchange="this.form.submit()" style="padding: 8px; border-radius: 6px; border: 1px solid #ccc; background: white; color: var(--primary-teal); font-weight: bold; cursor: pointer;">
+                    <option value="newest" {% if request.args.get('sort') == 'newest' or not request.args.get('sort') %}selected{% endif %}>Newest First</option>
+                    <option value="oldest" {% if request.args.get('sort') == 'oldest' %}selected{% endif %}>Oldest First</option>
+                    <option value="highest" {% if request.args.get('sort') == 'highest' %}selected{% endif %}>Highest Rating</option>
+                    <option value="lowest" {% if request.args.get('sort') == 'lowest' %}selected{% endif %}>Lowest Rating</option>
+                </select>
+            </form>
+        </div>
+
+        {% if reviews %}
+        {% for review in reviews %}
+        <div class="review-card">
+            <div class="stars">
+                
+                {% for i in range(review.rating) %}★{% endfor %}
+            </div>
+            <p class="review-text">"{{ review.description }}"</p>
+
+            <div class="reviewer">
+                Posted by {{ review.user.first_name }} {{ review.user.last_name }} 
+                on {{ review.review_date.strftime('%b %d, %Y') if review.review_date else 'an unknown date' }}
+            </div>
+            
+            {% if session.get('user_id') == review.user_id %}
+            <div style="margin-top: 15px; display: flex; gap: 15px; align-items: center;">
+                <a href="{{ url_for('edit_review', review_id=review.interaction_id) }}" style="color: var(--primary-teal); text-decoration: none; font-size: 0.85em; font-weight: bold;">
+                    ✏️ Edit
+                </a>
+                
+                <form action="{{ url_for('delete_review', review_id=review.interaction_id) }}" method="POST" style="margin: 0;" onsubmit="return confirm('Are you sure you want to delete your review?');">
+                    <button type="submit" style="background: none; border: none; color: #c62828; font-size: 0.85em; font-weight: bold; cursor: pointer; padding: 0;">
+                        🗑️ Delete
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+
+        </div> {% endfor %}
+            
+        {% else %}
+            <p style="color:#888;">No reviews yet. Be the first to share your thoughts!</p>
+        {% endif %}
+
+        <div class="form-section">
+            <h3>Share Your Experience</h3>
+            <form method="POST">
+                <label>How would you rate it?</label>
+                <select name="rating" required>
+                    <option value="5">5 Stars - Amazing</option>
+                    <option value="4">4 Stars - Great</option>
+                    <option value="3">3 Stars - Average</option>
+                    <option value="2">2 Stars - Poor</option>
+                    <option value="1">1 Star - Terrible</option>
+                </select>
+                
+                <textarea name="description" placeholder="What did you like or dislike about this product?" required></textarea>
+                
+                <button type="submit" class="btn-post">Submit Review</button>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>

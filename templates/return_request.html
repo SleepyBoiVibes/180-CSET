@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Nexus Market | Request Return</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; padding: 40px; }
+        .container { max-width: 600px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-top: 5px solid #d4af37; }
+        h1 { color: #004d4d; margin-top: 0; }
+        
+        .product-summary { display: flex; gap: 15px; align-items: center; background: #fafafa; padding: 15px; border-radius: 8px; margin-bottom: 25px; border: 1px solid #eee; }
+        .product-img { width: 60px; height: 60px; object-fit: cover; border-radius: 6px; }
+        
+        label { display: block; font-weight: bold; color: #004d4d; margin-bottom: 8px; margin-top: 20px; }
+        select, textarea { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-family: inherit; }
+        
+        .submit-btn { background: #d4af37; color: #004d4d; border: none; padding: 15px; border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 25px; width: 100%; font-size: 1.1em; transition: 0.2s; }
+        .submit-btn:hover { background: #e68a00; color: white; }
+        .cancel-link { display: block; text-align: center; margin-top: 15px; color: #666; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Report an Issue</h1>
+        <p style="color: #666;">We're sorry you had an issue with your order. Please fill out the form below so the vendor can assist you.</p>
+        
+        <div class="product-summary">
+            <img src="{{ url_for('static', filename='images/' + item.product.image_url) }}" class="product-img">
+            <div>
+                <strong>{{ item.product.title }}</strong><br>
+                <small style="color: #888;">Order #{{ item.line_item_id }} | Qty: {{ item.quantity }}</small>
+            </div>
+        </div>
+
+        <form action="{{ url_for('request_return', item_id=item.line_item_id) }}" method="POST">
+            <label>What would you like to request?</label>
+            <select name="demand" required>
+                <option value="refund">I want a Refund</option>
+                <option value="return">I want to Return the item</option>
+                <option value="warranty">I want to claim my Warranty</option>
+            </select>
+
+            <label>Please describe the issue:</label>
+            <textarea name="description" rows="5" placeholder="Is the item damaged? Did the wrong item arrive? Please provide details..." required></textarea>
+
+            <button type="submit" class="submit-btn">Submit Request</button>
+            <a href="/account" class="cancel-link">Cancel and return to Account</a>
+        </form>
+    </div>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Nexus | Manage My Products</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; padding: 40px; margin: 0; }
+        .container { max-width: 1000px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-top: 5px solid #004d4d; }
+        h1, h2 { color: #004d4d; border-bottom: 2px solid #d4af37; padding-bottom: 10px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; background: #fafafa; padding: 20px; border-radius: 8px; margin-bottom: 30px; }
+        input, select, textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        .add-btn { background: #004d4d; color: white; border: none; padding: 12px 25px; border-radius: 5px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .add-btn:hover { background: #003333; }
+        .product-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .product-table th { background: #f0f0f0; padding: 12px; text-align: left; color: #333; }
+        .product-table td { padding: 12px; border-bottom: 1px solid #eee; }
+        .del-btn { color: #ff4d4d; background: none; border: none; cursor: pointer; font-weight: bold; padding: 0; font-size: 1em; }
+        .del-btn:hover { text-decoration: underline; }
+        .edit-link { color: #004d4d; text-decoration: none; font-weight: bold; }
+        .edit-link:hover { color: #d4af37; }
+        label { font-size: 0.85em; font-weight: bold; color: #555; display: block; margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Inventory Management</h1>
+        
+        <h2>Add New Product</h2>
+        <form action="/vendor/add-product" method="POST" class="form-grid" enctype="multipart/form-data">
+            <div style="grid-column: span 2;">
+                <label>Product Title</label>
+                <input type="text" name="title" placeholder="e.g. Premium Leather Jacket" required>
+            </div>
+            
+            <div>
+                <label>Base Price ($)</label>
+                <input type="number" step="0.01" name="base_price" placeholder="0.00" required>
+            </div>
+            <div>
+                <label>Stock Quantity</label>
+                <input type="number" name="inventory" placeholder="0" required>
+            </div>
+
+            <div>
+                <label>Sale Price ($) (Optional)</label>
+                <input type="number" step="0.01" name="sale_price" placeholder="0.00">
+            </div>
+            <div>
+                <label>Sale End Date & Time (Optional)</label>
+                <input type="datetime-local" name="sale_end">
+            </div>
+
+            <div>
+                <label>Available Colors (Comma-separated)</label>
+                <input type="text" name="color" placeholder="e.g. Teal, Gold, Black">
+            </div>
+            <div>
+                <label>Available Sizes (Comma-separated)</label>
+                <input type="text" name="size" placeholder="e.g. S, M, L, XL">
+            </div>
+
+            <div>
+                <label>Category</label>
+                <select name="category">
+                    <option value="Electronics">Electronics</option>
+                    <option value="Apparel">Apparel</option>
+                    <option value="Home">Home & Decor</option>
+                </select>
+            </div>
+            <div>
+                <label>Warranty (Months) (Optional)</label>
+                <input type="number" name="warranty_months" placeholder="e.g. 12">
+            </div>
+
+            <div style="grid-column: span 2;">
+                <label>Product Image Upload</label>
+                <input type="file" name="image_file" accept="image/*" style="background: white;">
+            </div>
+            <div style="grid-column: span 2;">
+                <label>Product Description</label>
+                <textarea name="description" placeholder="Describe the item..." rows="3"></textarea>
+            </div>
+
+            {% if user.role == 'admin' %}
+                <div style="grid-column: span 2; background: #eef2f3; padding: 10px; border-left: 4px solid #004d4d;">
+                    <label style="color: #004d4d;">[ADMIN ONLY] Assign to Vendor</label>
+                    <select name="vendor_id">
+                        <option value="">Select Vendor...</option>
+                        {% for v in all_vendors %}
+                            <option value="{{ v.id }}">{{ v.first_name }} {{ v.last_name }} (@{{ v.username }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            {% endif %}
+            
+            <button type="submit" class="add-btn" style="grid-column: span 2;">List Product</button>
+        </form>
+
+        <h2>My Current Listings</h2>
+        {% if products %}
+        <table class="product-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in products %}
+                <tr>
+                    <td><strong>{{ p.title }}</strong></td>
+                    <td>${{ "%.2f"|format(p.base_price) }}</td>
+                    <td>{{ p.inventory }}</td>
+                    <td>
+                        <div style="display: flex; gap: 15px; align-items: center;">
+                            <a href="{{ url_for('edit_product_page', pid=p.product_id) }}" class="edit-link">Edit</a>
+                            
+                            <form action="{{ url_for('delete_product', pid=p.product_id) }}" method="POST" style="margin: 0;" onsubmit="return confirm('Are you sure you want to delete this product?');">
+                                <button type="submit" class="del-btn">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="color: #888; padding: 20px 0;">You don't have any active listings.</p>
+        {% endif %}
+        
+        <p><a href="/vendor/dashboard" style="color:#004d4d; text-decoration:none; display:inline-block; margin-top:20px; font-weight: bold;">← Back to Sales Dashboard</a></p>
+    </div>
+</body>
+</html>

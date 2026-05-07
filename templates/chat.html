@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Market | Messages</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; margin: 0; padding-top: 70px; overflow: hidden; }
+        
+        /* TOP HEADER */
+        .top-header { background-color: #004d4d; height: 70px; display: flex; align-items: center; padding: 0 5%; position: fixed; top: 0; left: 0; right: 0; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+        .logo-area { display: flex; align-items: center; font-size: 1.5em; font-weight: bold; color: #d4af37; letter-spacing: 2px; text-decoration: none; }
+        .logo-circle { width: 30px; height: 30px; background-color: #d4af37; border-radius: 50%; margin-right: 10px; }
+
+        /* CHAT LAYOUT */
+        .chat-container { display: flex; height: calc(100vh - 70px); }
+        
+        /* SIDEBAR */
+        .chat-sidebar { width: 300px; background: white; border-right: 1px solid #ddd; overflow-y: auto; display: flex; flex-direction: column; }
+        .sidebar-header { padding: 20px; background: #004d4d; color: white; font-weight: bold; font-size: 1.2em; text-align: center; }
+        
+        .users-list { padding: 15px; border-bottom: 1px solid #eee; background: #fafafa; }
+        .users-list label { font-size: 0.85em; font-weight: bold; color: #004d4d; display: block; margin-bottom: 8px; text-transform: uppercase; }
+        .users-list select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; outline: none; }
+
+        .conv-list { list-style: none; padding: 0; margin: 0; }
+        .conv-item { padding: 15px; border-bottom: 1px solid #eee; transition: 0.2s; }
+        .conv-item a { text-decoration: none; color: #333; display: block; }
+        .conv-item:hover { background: #f9f9f9; }
+        .conv-item.active { background: #eef2f3; border-left: 4px solid #d4af37; }
+        .conv-name { font-weight: bold; font-size: 1.05em; color: #004d4d; }
+        .conv-time { font-size: 0.8em; color: #888; margin-top: 5px; }
+        .no-conversation { padding: 30px; text-align: center; color: #888; font-style: italic; }
+
+        /* MAIN CHAT AREA */
+        .chat-main { flex: 1; display: flex; flex-direction: column; background: #f4f7f6; }
+        
+        .chat-header { padding: 20px; background: white; border-bottom: 1px solid #ddd; font-weight: bold; font-size: 1.2em; color: #004d4d; display: flex; justify-content: space-between; }
+        
+        .message-area { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+        .message { display: flex; margin-bottom: 5px; flex-direction: column; }
+        .message.sent { align-items: flex-end; }
+        .message.received { align-items: flex-start; }
+        
+        .message-bubble { max-width: 60%; padding: 12px 18px; font-size: 1em; line-height: 1.4; word-wrap: break-word; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .message.sent .message-bubble { background: #d4af37; color: #004d4d; font-weight: 500; border-radius: 18px 18px 2px 18px; }
+        .message.received .message-bubble { background: white; color: #333; border: 1px solid #eee; border-radius: 18px 18px 18px 2px; }
+        
+        .message-time { font-size: 0.75em; color: #999; margin-top: 5px; margin-bottom: 10px; }
+
+        /* INPUT AREA */
+        .chat-input-area { padding: 20px; background: white; border-top: 1px solid #ddd; }
+        .input-form { display: flex; gap: 10px; }
+        .input-form input { flex: 1; padding: 15px; border: 1px solid #ccc; border-radius: 6px; font-size: 1em; outline: none; }
+        .input-form button { padding: 15px 30px; background: #004d4d; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .input-form button:hover { background: #003333; }
+    </style>
+</head>
+<body>
+
+    <header class="top-header">
+        <a href="/" class="logo-area">
+            <div class="logo-circle"></div> NEXUS
+        </a>
+    </header>
+
+    <div class="chat-container">
+        
+        <div class="chat-sidebar">
+            <div class="sidebar-header">Inbox</div>
+            
+            <div class="users-list">
+                <label>Start a new chat:</label>
+                <select onchange="if(this.value) window.location.href = '/chat/' + this.value;">
+                    <option value="">Select a user...</option>
+                    {% for u in all_users %}
+                        {% if u.id != session.user_id %}
+                            <option value="{{ u.id }}" {% if other_user and u.id == other_user.id %}selected{% endif %}>
+                                {{ u.username }} ({{ u.role|capitalize }})
+                            </option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <ul class="conv-list">
+                {% if convs %}
+                    {% for conv in convs %}
+                    <li class="conv-item {% if other_user and conv.other_id == other_user.id %}active{% endif %}">
+                        <a href="/chat/{{ conv.other_id }}">
+                            <div class="conv-name">{{ conv.other_name }}</div>
+                            <div class="conv-time">Click to view messages</div>
+                        </a>
+                    </li>
+                    {% endfor %}
+                {% else %}
+                    <div class="no-conversation">No recent conversations.</div>
+                {% endif %}
+            </ul>
+        </div>
+
+        <div class="chat-main">
+            {% if other_user %}
+                <div class="chat-header">
+                    <span>Chatting with: {{ other_user.username }}</span>
+                    <a href="/" style="color: #666; text-decoration: none; font-size: 0.85em; font-weight: normal;">Exit Chat &times;</a>
+                </div>
+
+                <div class="message-area" id="chat-box">
+                    {% for msg in messages %}
+                    <div class="message {% if msg.sender_id == session.user_id %}sent{% else %}received{% endif %}">
+                        <div class="message-bubble">{{ msg.content }}</div>
+                        <div class="message-time">{{ msg.sent_at.strftime('%I:%M %p') }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="chat-input-area">
+                    <form class="input-form" method="POST" action="/chat/send">
+                        <input type="hidden" name="receiver_id" value="{{ other_user.id }}">
+                        <input type="text" name="content" placeholder="Type your message here..." autocomplete="off" required>
+                        <button type="submit">Send Message</button>
+                    </form>
+                </div>
+                
+                <script>
+                    var chatBox = document.getElementById("chat-box");
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                </script>
+            {% else %}
+                <div style="flex: 1; display: flex; align-items: center; justify-content: center; flex-direction: column; color: #888;">
+                    <div style="font-size: 4em; margin-bottom: 20px;">💬</div>
+                    <h2>Welcome to Nexus Messenger</h2>
+                    <p>Select a user from the sidebar to start chatting.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Nexus | Vendor Panel</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; margin: 0; padding: 40px; }
+        .dashboard-container { max-width: 1100px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-top: 5px solid #004d4d; }
+        h1 { color: #004d4d; border-bottom: 2px solid #d4af37; padding-bottom: 10px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th { background: #004d4d; color: white; padding: 12px; text-align: left; }
+        td { padding: 15px 12px; border-bottom: 1px solid #eee; }
+        .status-badge { padding: 4px 8px; border-radius: 4px; font-size: 0.8em; font-weight: bold; background: #eee; }
+        .update-btn { background: #d4af37; color: #004d4d; border: none; padding: 8px 15px; border-radius: 5px; font-weight: bold; cursor: pointer; }
+        .product-info { display: flex; align-items: center; gap: 15px; }
+        .product-img { width: 60px; height: 60px; object-fit: cover; border-radius: 6px; }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <h1>My Sales Dashboard</h1>
+        <a href="/vendor/support" class="update-btn" style="text-decoration: none; background: #eef2f3; color: #004d4d; border: 1px solid #004d4d;">View Support Tickets</a>
+        <a href="/vendor/manage-products" class="update-btn" style="text-decoration: none;">Manage Inventory</a>
+        {% if orders %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Order Date</th>
+                    <th>Product Details</th>
+                    <th>Customer Info</th>
+                    <th>Earnings</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>{{ order.order_date.strftime('%Y-%m-%d') }}</td>
+                    <td>
+                        <div class="product-info">
+                            <img src="{{ url_for('static', filename='images/' + order.product.image_url) }}" class="product-img">
+                            <div>
+                                <strong>{{ order.product.title }}</strong><br>
+                                <small>Color: {{ order.color }} | Size: {{ order.size }}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ order.user.first_name }} {{ order.user.last_name }}<br><small>Qty: {{ order.quantity }}</small></td>
+                    <td><strong>${{ "%.2f"|format(order.total_price|default(0)) }}</strong></td>
+                    <td>
+                        <form action="{{ url_for('update_order_status', item_id=order.line_item_id) }}" method="POST" style="display:flex; gap:10px;">
+                            <select name="status" style="padding:5px;">
+                                <option value="pending" {% if order.status == 'pending' %}selected{% endif %}>Pending</option>
+                                <option value="confirmed" {% if order.status == 'confirmed' %}selected{% endif %}>Confirmed</option>
+                                <option value="shipped" {% if order.status == 'shipped' %}selected{% endif %}>Shipped</option>
+                                <option value="cancelled" {% if order.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                            </select>
+                            <button type="submit" class="update-btn">Update</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="text-align: center; color: #888; padding: 40px;">No products from your store have been ordered yet.</p>
+        {% endif %}
+        <p><a href="/" style="color:#004d4d; text-decoration:none;">← Return to Nexus Market</a></p>
+    </div>
+</body>
+</html>
