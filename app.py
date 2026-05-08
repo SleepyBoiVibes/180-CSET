@@ -512,13 +512,14 @@ def add_to_cart(pid):
     return redirect(url_for('cart'))
 
 
+
 @app.route('/checkout', methods=['POST'])
 def checkout():
     user_id = session.get('user_id')
     cart_items = Cart.query.filter_by(user_id=user_id).all()
     
-
     for item in cart_items:
+        
         sale_active = item.product.sale_price and (not item.product.sale_end or datetime.now() < item.product.sale_end)
         final_price = item.product.sale_price if sale_active else item.product.base_price
         
@@ -528,15 +529,22 @@ def checkout():
             quantity=item.quantity,
             color=item.color, 
             size=item.size,
-            price_at_purchase=final_price, # Safely uses the correct price
+            price_at_purchase=final_price,
             total_price=float(final_price) * item.quantity,
             status='pending'
         )
         db.session.add(new_line_item)
+        
+        if item.product.inventory >= item.quantity:
+            item.product.inventory -= item.quantity
+        else:
+            
+            item.product.inventory = 0 
+            
         db.session.delete(item)
 
     db.session.commit()
-    return redirect(url_for('account'))
+    return redirect(url_for('main'))
 
 
 # VENDOR DASHBOARD
