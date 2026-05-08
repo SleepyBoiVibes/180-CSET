@@ -45,6 +45,7 @@ class Product(db.Model):
     vendor_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True) 
     title = db.Column(db.String(255), nullable=False)
     warranty_months = db.Column(db.Integer, nullable=True)
+    vendor = db.relationship('User', foreign_keys=[vendor_id])
 
 
 class Interaction(db.Model):
@@ -838,7 +839,7 @@ def orders():
 
 @app.route('/product/<int:pid>')
 def view_product(pid):
-    
+
     product_obj = Product.query.get_or_404(pid)
     
     user_id = session.get('user_id')

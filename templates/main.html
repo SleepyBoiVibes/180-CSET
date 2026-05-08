@@ -226,6 +226,13 @@
                     <h3 class="product-title">{{ product.title }}</h3>
                     
                         <div style="display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
+
+                            <div style="font-size: 0.85em; color: #555; margin-bottom: 12px; display: flex; align-items: center; gap: 5px;">
+                         <span style="color: #888;">Sold by:</span> 
+                        <strong style="color: #004d4d;">
+                            {{ product.vendor.username if product.vendor else 'Nexus Direct' }}
+                        </strong>
+                    </div>
                             
                             <div class="stock-badge {% if product.inventory > 0 %}badge-in-stock{% else %}badge-out-of-stock{% endif %}" style="margin-bottom: 0;">
                                 {% if product.inventory > 0 %}
