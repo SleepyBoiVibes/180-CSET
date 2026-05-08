@@ -42,13 +42,18 @@
                 <div style="display: flex; gap: 20px; border-top: 1px solid #ddd; padding-top: 15px; margin-top: 10px;">
                     <img src="{{ url_for('static', filename='images/' + ticket.product.image_url) }}" style="width: 90px; height: 90px; object-fit: cover; border-radius: 6px; border: 1px solid #ddd;">
                     
-                    <div style="flex-grow: 1;">
-                        <strong style="color: #333;">{{ ticket.product.title }}</strong><br>
-                        <span style="color: #d4af37; font-weight: bold; text-transform: uppercase; font-size: 0.85em;">Request: {{ ticket.demand }}</span>
-                        <div style="margin-top: 10px; color: #444; background: white; padding: 12px; border-radius: 6px; border: 1px solid #eee; font-style: italic;">
-                            "{{ ticket.description }}"
-                        </div>
+                <div style="flex-grow: 1;">
+                    <strong style="color: #333;">Product: {{ ticket.product.title }}</strong><br>
+                    <span style="color: #d4af37; font-weight: bold; text-transform: uppercase; font-size: 0.85em;">Request: {{ ticket.demand }}</span>
+                    
+                    <div style="margin-top: 15px; font-weight: bold; color: #c62828; font-size: 1.1em;">
+                        Subject: {{ ticket.title or 'Untitled Request' }}
                     </div>
+                    
+                    <div style="margin-top: 5px; color: #444; background: white; padding: 12px; border-radius: 6px; border: 1px solid #eee; font-style: italic;">
+                        "{{ ticket.description }}"
+                    </div>
+                </div>
                     
                     <div style="min-width: 220px; background: white; padding: 15px; border-radius: 6px; border: 1px solid #eee;">
                         <form action="{{ url_for('update_ticket', ticket_id=ticket.interaction_id) }}" method="POST">

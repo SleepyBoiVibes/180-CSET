@@ -12,7 +12,7 @@
         .product-img { width: 60px; height: 60px; object-fit: cover; border-radius: 6px; }
         
         label { display: block; font-weight: bold; color: #004d4d; margin-bottom: 8px; margin-top: 20px; }
-        select, textarea { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-family: inherit; }
+        input, select, textarea { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-family: inherit; }
         
         .submit-btn { background: #d4af37; color: #004d4d; border: none; padding: 15px; border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 25px; width: 100%; font-size: 1.1em; transition: 0.2s; }
         .submit-btn:hover { background: #e68a00; color: white; }
@@ -33,6 +33,9 @@
         </div>
 
         <form action="{{ url_for('request_return', item_id=item.line_item_id) }}" method="POST">
+            <label>Complaint Title:</label>
+            <input type="text" name="title" required placeholder="e.g., Item arrived broken">
+
             <label>What would you like to request?</label>
             <select name="demand" required>
                 <option value="refund">I want a Refund</option>

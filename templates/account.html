@@ -144,66 +144,6 @@
             <button type="submit" class="save-btn" style="background:#004d4d; color: white;">Save New Address</button>
         </form>
     </div>
-
-    <div class="info-section">
-        <h3>Order History</h3>
-        {% if line_items %}
-            {% for item in line_items %}
-            
-            {% set ticket = tickets | selectattr('line_item_id', 'equalto', item.line_item_id) | first %}
-            
-            <details class="order-card" style="cursor: pointer; border-left: 5px solid #004d4d;">
-                <summary style="display: flex; justify-content: space-between; align-items: center; list-style: none;">
-                    <div>
-                        <strong>Order #{{ item.line_item_id }}</strong>
-                        <small style="color: #888; margin-left: 10px;">{{ item.order_date.strftime('%b %d, %Y') }}</small>
-                    </div>
-                    <span class="status-badge">{{ item.status|upper }}</span>
-                </summary>
-
-                <div class="receipt-content" style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed #ddd; display: flex; gap: 20px;">
-                    <img src="{{ url_for('static', filename='images/' + item.product.image_url) }}" 
-                         style="width: 80px; height: 80px; object-fit: cover; border-radius: 5px;">
-                    
-                    <div style="flex-grow: 1;">
-                        <div style="font-weight: bold; color: #004d4d;">{{ item.product.title }}</div>
-                        <div style="font-size: 0.85em; color: #666;">
-                            Color: {{ item.color or 'N/A' }} | Size: {{ item.size or 'N/A' }}
-                        </div>
-                        <div style="font-size: 0.85em; color: #888; margin-top: 5px;">
-                            Purchased on: {{ item.order_date.strftime('%I:%M %p') }}
-                        </div>
-                    </div>
-
-                    <div style="text-align: right;">
-                        <div style="font-weight: bold;">${{ "%.2f"|format(item.price_at_purchase|default(0)) }}</div>
-                        <div style="font-size: 0.85em; color: #666;">Qty: {{ item.quantity }}</div>
-                        <div style="border-top: 1px solid #eee; margin-top: 5px; font-weight: bold; color: #004d4d;">
-                            Total: ${{ "%.2f"|format(item.total_price|default(0)) }}
-                        </div>
-                        
-                        {% if ticket %}
-                            <div style="margin-top: 15px; padding: 10px; background: #eef2f3; border-radius: 6px; border-left: 4px solid #d4af37; text-align: left;">
-                                <strong style="font-size: 0.85em; color: #004d4d;">Support Request: {{ ticket.demand | capitalize }}</strong><br>
-                                <span class="{% if ticket.status == 'rejected' %}text-rejected{% elif ticket.status == 'complete' %}text-complete{% else %}text-pending{% endif %}" style="font-size: 0.85em; font-weight: bold; text-transform: uppercase;">
-                                    Status: {{ ticket.status }}
-                                </span>
-                            </div>
-                        {% else %}
-                            <a href="{{ url_for('request_return', item_id=item.line_item_id) }}" 
-                               style="display: inline-block; margin-top: 15px; padding: 8px 15px; background: #eee; color: #333; text-decoration: none; border-radius: 4px; font-size: 0.85em; font-weight: bold; border: 1px solid #ddd;">
-                                Report Issue / Request Return
-                            </a>
-                        {% endif %}
-                    </div>
-                </div>
-            </details>
-            {% endfor %}
-        {% else %}
-            <p style="color: #888; text-align: center;">No orders found yet.</p>
-        {% endif %}
-    </div>
-
     <div class="nav-links">
         <a href="/" class="btn-secondary">← Back to Marketplace</a>
     </div>

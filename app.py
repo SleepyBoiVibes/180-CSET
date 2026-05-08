@@ -54,6 +54,7 @@ class Interaction(db.Model):
     product_id = db.Column(db.Integer, db.ForeignKey('products.product_id'), nullable=True)
     line_item_id = db.Column(db.Integer, nullable=True) 
     type = db.Column(db.Enum('review', 'complaint', 'order'), nullable=False)
+    title = db.Column(db.String(255))
     rating = db.Column(db.Integer)
     description = db.Column(db.Text)
     image_url = db.Column(db.String(255))
@@ -98,7 +99,7 @@ class LineItem(db.Model):
     color = db.Column(db.String(50))
     size = db.Column(db.String(50))
     price_at_purchase = db.Column(db.Numeric(10, 2))
-    status = db.Column(db.Enum('cart', 'pending', 'confirmed', 'shipped', 'cancelled'), default='cart')
+    status = db.Column(db.Enum('cart', 'pending', 'confirmed', 'handed to delivery partner', 'shipped', 'cancelled'), default='cart')
     order_date = db.Column(db.DateTime, server_default=db.func.current_timestamp())
     user = db.relationship('User')
     product = db.relationship('Product')
@@ -560,7 +561,8 @@ def update_order_status(item_id):
         return "Unauthorized", 403
 
     new_status = request.form.get('status')
-    if new_status in ['pending', 'confirmed', 'shipped', 'cancelled']:
+    
+    if new_status in ['pending', 'confirmed', 'handed to delivery partner', 'shipped', 'cancelled']:
         order_item.status = new_status
         db.session.commit()
         
@@ -711,33 +713,26 @@ def delete_product(pid):
 @app.route('/request-return/<int:item_id>', methods=['GET', 'POST'])
 def request_return(item_id):
     user_id = session.get('user_id')
-    if not user_id:
-        return redirect(url_for('login'))
-
+    if not user_id: return redirect(url_for('login'))
     
     order_item = LineItem.query.get_or_404(item_id)
-
-    
-    if order_item.user_id != user_id:
-        return "Unauthorized", 403
+    if order_item.user_id != user_id: return "Unauthorized", 403
 
     if request.method == 'POST':
         new_ticket = Interaction(
             user_id=user_id,
             product_id=order_item.product_id,
             line_item_id=order_item.line_item_id,
-            type='complaint',  
+            type='complaint',
+            title=request.form.get('title'), 
             demand=request.form.get('demand'),
             description=request.form.get('description'),
             status='pending'
         )
         db.session.add(new_ticket)
         db.session.commit()
-        
-        
         return redirect(url_for('account'))
 
-    
     return render_template('return_request.html', item=order_item)
 
 
@@ -748,11 +743,13 @@ def vendor_support():
     if not user or user.role not in ['vendor', 'admin']:
         return "Access Denied", 403
 
-    
-    tickets = Interaction.query.join(Product).filter(
-        Product.vendor_id == user_id, 
-        Interaction.type == 'complaint'
-    ).order_by(Interaction.interaction_id.desc()).all()
+    if user.role == 'admin':
+        tickets = Interaction.query.filter_by(type='complaint').order_by(Interaction.interaction_id.desc()).all()
+    else:
+        tickets = Interaction.query.join(Product).filter(
+            Product.vendor_id == user_id, 
+            Interaction.type == 'complaint'
+        ).order_by(Interaction.interaction_id.desc()).all()
 
     return render_template('vendor_support.html', tickets=tickets)
 
@@ -760,9 +757,11 @@ def vendor_support():
 @app.route('/vendor/update-ticket/<int:ticket_id>', methods=['POST'])
 def update_ticket(ticket_id):
     user_id = session.get('user_id')
+    user = User.query.get(user_id)
     ticket = Interaction.query.get_or_404(ticket_id)
 
-    if ticket.product.vendor_id != user_id and User.query.get(user_id).role != 'admin':
+    
+    if ticket.product.vendor_id != user_id and user.role != 'admin':
         return "Unauthorized", 403
 
     new_status = request.form.get('status')
@@ -819,5 +818,32 @@ def send_message():
         db.session.commit()
         
     return redirect(url_for('chat', other_id=recipient_id))
+
+# ORDER PAGE
+@app.route('/orders')
+def orders():
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('login'))
+
+    user = User.query.get(user_id)
+    user_line_items = LineItem.query.filter_by(user_id=user_id).order_by(LineItem.order_date.desc()).all()
+    user_tickets = Interaction.query.filter_by(user_id=user_id, type='complaint').all()
+
+    return render_template('orders.html', 
+                           user=user, 
+                           line_items=user_line_items, 
+                           tickets=user_tickets)
+
+
+@app.route('/product/<int:pid>')
+def view_product(pid):
+    
+    product_obj = Product.query.get_or_404(pid)
+    
+    user_id = session.get('user_id')
+    user = User.query.get(user_id) if user_id else None
+    
+    return render_template('product.html', product=product_obj, user=user)
 if __name__ == "__main__":
     app.run(debug=True)

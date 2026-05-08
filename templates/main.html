@@ -149,6 +149,7 @@
         
         {% if session.get('user_id') %}
             <a href="/account">My Account</a>
+            <a href="/orders">Order History</a>
             <a href="/cart" style="display: flex; align-items: center;">
                 Shopping Cart 
                 {% if cart_count > 0 %}
@@ -156,11 +157,11 @@
                 {% endif %}
             </a>
             
-            <a href="/chat" style="font-weight: bold;">💬 Messages</a>
+            <a href="/chat" style="font-weight: bold;"> Messages</a>
             
             {% if user and user.role in ['vendor', 'admin'] %}
                 <a href="/vendor/dashboard" style="color: #d4af37; font-weight: bold;">
-                    🛠️ Vendor Dashboard
+                     Vendor Dashboard
                 </a>
             {% endif %}
             
@@ -220,7 +221,6 @@
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                         <div class="product-category" style="margin-bottom: 0;">{{ product.category or 'General' }}</div>
                         
-                        <a href="/product/{{ product.product_id }}/reviews" class="review-link">★ Reviews</a>
                     </div>
                     
                     <h3 class="product-title">{{ product.title }}</h3>
@@ -229,15 +229,15 @@
                             
                             <div class="stock-badge {% if product.inventory > 0 %}badge-in-stock{% else %}badge-out-of-stock{% endif %}" style="margin-bottom: 0;">
                                 {% if product.inventory > 0 %}
-                                    📦 {{ product.inventory }} in stock
+                                     {{ product.inventory }} in stock
                                 {% else %}
-                                    🚫 Out of Stock
+                                     Out of Stock
                                 {% endif %}
                             </div>
 
                             {% if product.warranty_months %}
                             <div class="warranty-badge">
-                                🛡️ {{ product.warranty_months }} Month Warranty
+                                 {{ product.warranty_months }} Month Warranty
                             </div>
                             {% endif %}
                             
@@ -251,7 +251,7 @@
                                 
                                 {% if product.sale_end %}
                                     <div class="sale-badge">
-                                        ⏱️ Ends: {{ product.sale_end.strftime('%b %d, %I:%M %p') }}
+                                         Ends: {{ product.sale_end.strftime('%b %d, %I:%M %p') }}
                                     </div>
                                 {% endif %}
                                 
@@ -260,36 +260,11 @@
                             {% endif %}
                         </div>
 
-                        <form action="{{ url_for('add_to_cart', pid=product.product_id) }}" method="POST" style="margin-top: auto;">
-                            
-                            {% if product.color %}
-                            <select name="color" required>
-                                <option value="">Select Color</option>
-                                {% for c in product.color.split(',') %}
-                                    <option value="{{ c.strip() }}">{{ c.strip() }}</option>
-                                {% endfor %}
-                            </select>
-                            {% endif %}
-
-                            {% if product.size %}
-                            <select name="size" required>
-                                <option value="">Select Size</option>
-                                {% for s in product.size.split(',') %}
-                                    <option value="{{ s.strip() }}">{{ s.strip() }}</option>
-                                {% endfor %}
-                            </select>
-                            {% endif %}
-                            
-                            {% if product.inventory > 0 %}
-                                <button type="submit" class="add-btn">
-                                    Add to Cart
-                                </button>
-                            {% else %}
-                                <button type="button" class="add-btn disabled-btn" disabled>
-                                    Out of Stock
-                                </button>
-                            {% endif %}
-                        </form>
+                        <div style="margin-top: auto;">
+                            <a href="{{ url_for('view_product', pid=product.product_id) }}" class="add-btn" style="display: block; text-align: center; text-decoration: none; box-sizing: border-box;">
+                                View Product
+                            </a>
+                        </div>
                     </div>
                 </div>
                 {% endfor %}

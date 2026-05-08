@@ -102,6 +102,7 @@ CREATE TABLE `interactions` (
   `status` enum('pending','rejected','confirmed','processing','complete') DEFAULT NULL,
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
   `review_date` datetime DEFAULT CURRENT_TIMESTAMP,
+  `title` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`interaction_id`),
   KEY `user_id` (`user_id`),
   KEY `product_id` (`product_id`),
@@ -110,7 +111,7 @@ CREATE TABLE `interactions` (
   CONSTRAINT `interactions_ibfk_2` FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`),
   CONSTRAINT `interactions_ibfk_3` FOREIGN KEY (`line_item_id`) REFERENCES `line_items` (`line_item_id`),
   CONSTRAINT `interactions_chk_1` CHECK (((`rating` >= 1) and (`rating` <= 5)))
-) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -119,7 +120,7 @@ CREATE TABLE `interactions` (
 
 LOCK TABLES `interactions` WRITE;
 /*!40000 ALTER TABLE `interactions` DISABLE KEYS */;
-INSERT INTO `interactions` VALUES (4,6,14,NULL,'order',NULL,NULL,NULL,NULL,'pending','2026-05-06 09:16:38','2026-05-06 09:17:55'),(5,6,15,NULL,'order',NULL,NULL,NULL,NULL,'pending','2026-05-06 09:16:38','2026-05-06 09:17:55'),(6,6,22,NULL,'order',NULL,NULL,NULL,NULL,'pending','2026-05-06 09:16:38','2026-05-06 09:17:55'),(7,6,14,NULL,'review',5,'best laptop ever!!','default_review.jpg',NULL,'complete','2026-05-06 09:16:38','2026-05-06 09:17:55'),(8,1,14,21,'complaint',NULL,'i just want a refund',NULL,'refund','rejected','2026-05-06 09:16:38','2026-05-06 09:17:55'),(9,6,14,NULL,'review',3,'it a average laptop to me','default_review.jpg',NULL,'complete','2026-05-06 09:16:38','2026-05-06 09:17:55'),(10,6,14,NULL,'review',1,'it was not good at all','default_review.jpg',NULL,'complete','2026-05-06 09:16:38','2026-05-06 09:17:55'),(11,8,15,25,'complaint',NULL,'i need that refund please',NULL,'refund','processing','2026-05-06 09:16:38','2026-05-06 09:17:55'),(12,6,14,NULL,'review',5,'so cool','default_review.jpg',NULL,'complete','2026-05-06 09:16:38','2026-05-06 09:17:55'),(13,6,14,NULL,'review',3,'it alright','default_review.jpg',NULL,'complete','2026-05-06 09:16:38','2026-05-06 09:17:55');
+INSERT INTO `interactions` VALUES (4,6,14,NULL,'order',NULL,NULL,NULL,NULL,'pending','2026-05-06 09:16:38','2026-05-06 09:17:55',NULL),(5,6,15,NULL,'order',NULL,NULL,NULL,NULL,'pending','2026-05-06 09:16:38','2026-05-06 09:17:55',NULL),(6,6,22,NULL,'order',NULL,NULL,NULL,NULL,'pending','2026-05-06 09:16:38','2026-05-06 09:17:55',NULL),(7,6,14,NULL,'review',5,'best laptop ever!!','default_review.jpg',NULL,'complete','2026-05-06 09:16:38','2026-05-06 09:17:55',NULL),(8,1,14,21,'complaint',NULL,'i just want a refund',NULL,'refund','rejected','2026-05-06 09:16:38','2026-05-06 09:17:55',NULL),(9,6,14,NULL,'review',3,'it a average laptop to me','default_review.jpg',NULL,'complete','2026-05-06 09:16:38','2026-05-06 09:17:55',NULL),(10,6,14,NULL,'review',1,'it was not good at all','default_review.jpg',NULL,'complete','2026-05-06 09:16:38','2026-05-06 09:17:55',NULL),(11,8,15,25,'complaint',NULL,'i need that refund please',NULL,'refund','processing','2026-05-06 09:16:38','2026-05-06 09:17:55',NULL),(12,6,14,NULL,'review',5,'so cool','default_review.jpg',NULL,'complete','2026-05-06 09:16:38','2026-05-06 09:17:55',NULL),(13,6,14,NULL,'review',3,'it alright','default_review.jpg',NULL,'complete','2026-05-06 09:16:38','2026-05-06 09:17:55',NULL),(15,1,14,27,'complaint',NULL,'testing testing',NULL,'return','pending','2026-05-07 10:18:28','2026-05-07 10:18:28','item came broken');
 /*!40000 ALTER TABLE `interactions` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -139,7 +140,7 @@ CREATE TABLE `line_items` (
   `color` varchar(50) DEFAULT NULL,
   `size` varchar(50) DEFAULT NULL,
   `price_at_purchase` decimal(10,2) DEFAULT NULL,
-  `status` enum('cart','pending','confirmed','shipped','cancelled') DEFAULT 'cart',
+  `status` enum('cart','pending','confirmed','handed to delivery partner','shipped','cancelled') DEFAULT 'cart',
   `order_date` datetime DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`line_item_id`),
   KEY `user_id` (`user_id`),
@@ -269,4 +270,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-05-07  8:36:45
+-- Dump completed on 2026-05-07 22:30:00

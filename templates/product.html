@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Market | {{ product.title }}</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; margin: 0; padding-top: 80px; color: #333; }
+        
+        
+        .top-header { background-color: #004d4d; height: 70px; display: flex; align-items: center; justify-content: space-between; padding: 0 5%; position: fixed; top: 0; left: 0; right: 0; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+        .logo-area { display: flex; align-items: center; font-size: 1.5em; font-weight: bold; color: #d4af37; letter-spacing: 2px; text-decoration: none; }
+        .logo-circle { width: 30px; height: 30px; background-color: #d4af37; border-radius: 50%; margin-right: 10px; }
+
+        
+        .container { max-width: 1000px; margin: 40px auto; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); border-top: 5px solid #d4af37; }
+        
+        .product-image { width: 100%; height: auto; border-radius: 8px; border: 1px solid #eee; object-fit: cover; }
+        
+        .product-info h1 { color: #004d4d; margin-top: 0; margin-bottom: 5px; font-size: 2.2em; }
+        .category { font-size: 0.9em; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; display: inline-block; }
+        
+        .price-block { margin: 20px 0; padding: 15px; background: #fafafa; border-radius: 8px; border-left: 4px solid #c62828; }
+        .base-price { font-size: 2em; font-weight: bold; color: #333; }
+        .sale-price { font-size: 2em; font-weight: bold; color: #c62828; }
+        .strike-price { text-decoration: line-through; color: #999; font-size: 1em; margin-right: 10px; }
+        
+        .description { line-height: 1.6; color: #555; margin-bottom: 30px; font-size: 1.05em; border-top: 1px solid #eee; padding-top: 20px; }
+
+        /* BADGES */
+        .badge-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+        .stock-badge { font-size: 0.85em; font-weight: bold; padding: 6px 12px; border-radius: 4px; }
+        .badge-in-stock { background: #e8f5e9; color: #2e7d32; }
+        .badge-out-of-stock { background: #ffebee; color: #c62828; }
+        .warranty-badge { font-size: 0.85em; font-weight: bold; padding: 6px 12px; border-radius: 4px; background: #eef2f3; color: #004d4d; border: 1px solid #d4e0e0; }
+
+        /* FORM CONTROLS */
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; color: #004d4d; margin-bottom: 8px; font-size: 0.9em; text-transform: uppercase; }
+        select { width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ccc; font-family: inherit; font-size: 1em; outline: none; }
+        
+        .add-btn { width: 100%; padding: 15px; background: #004d4d; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 1.1em; margin-top: 10px; }
+        .add-btn:hover:not(:disabled) { background: #003333; }
+        .disabled-btn { background: #cccccc; color: #666666; cursor: not-allowed; }
+
+        .back-link { display: inline-block; margin-bottom: 20px; color: #004d4d; text-decoration: none; font-weight: bold; }
+        .back-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <header class="top-header">
+        <a href="/" class="logo-area">
+            <div class="logo-circle"></div> NEXUS
+        </a>
+    </header>
+
+    <div style="max-width: 1000px; margin: 40px auto 0 auto; padding: 0 20px;">
+        <a href="/" class="back-link">← Back to Marketplace</a>
+    </div>
+
+    <div class="container">
+        <div>
+            <img src="{{ url_for('static', filename='images/' + product.image_url) }}" alt="{{ product.title }}" class="product-image">
+            
+            <div style="margin-top: 20px; text-align: center;">
+                <a href="/product/{{ product.product_id }}/reviews" style="display: inline-block; padding: 10px 20px; background: #eef2f3; color: #004d4d; text-decoration: none; border-radius: 6px; font-weight: bold; border: 1px solid #d4e0e0;">
+                     See Reviews
+                </a>
+            </div>
+        </div>
+
+        <div class="product-info">
+            <div class="category">{{ product.category or 'General' }}</div>
+            <h1>{{ product.title }}</h1>
+            
+            <div class="badge-row">
+                <div class="stock-badge {% if product.inventory > 0 %}badge-in-stock{% else %}badge-out-of-stock{% endif %}">
+                    {% if product.inventory > 0 %}  {{ product.inventory }} in stock{% else %}🚫 Out of Stock{% endif %}
+                </div>
+                
+                {% if product.warranty_months %}
+                <div class="warranty-badge">
+                     {{ product.warranty_months }} Month Warranty
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="price-block">
+                {% if product.sale_price and (not product.sale_end or now < product.sale_end) %}
+                    <span class="strike-price">${{ "%.2f"|format(product.base_price) }}</span>
+                    <span class="sale-price">${{ "%.2f"|format(product.sale_price) }}</span>
+                    {% if product.sale_end %}
+                        <div style="color: #d4af37; font-weight: bold; font-size: 0.85em; margin-top: 5px; text-transform: uppercase;">
+                             Sale Ends: {{ product.sale_end.strftime('%b %d, %I:%M %p') }}
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <span class="base-price">${{ "%.2f"|format(product.base_price) }}</span>
+                {% endif %}
+            </div>
+
+            <div class="description">
+                {{ product.description or 'No description provided by the vendor.' }}
+            </div>
+
+            <form action="{{ url_for('add_to_cart', pid=product.product_id) }}" method="POST">
+                
+                {% if product.color %}
+                <div class="form-group">
+                    <label>Select Color</label>
+                    <select name="color" required>
+                        <option value="">-- Choose a Color --</option>
+                        {% for c in product.color.split(',') %}
+                            <option value="{{ c.strip() }}">{{ c.strip() }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+
+                {% if product.size %}
+                <div class="form-group">
+                    <label>Select Size</label>
+                    <select name="size" required>
+                        <option value="">-- Choose a Size --</option>
+                        {% for s in product.size.split(',') %}
+                            <option value="{{ s.strip() }}">{{ s.strip() }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+                
+                {% if product.inventory > 0 %}
+                    <button type="submit" class="add-btn">Add to Cart</button>
+                {% else %}
+                    <button type="button" class="add-btn disabled-btn" disabled>Out of Stock</button>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+</body>
+</html>
